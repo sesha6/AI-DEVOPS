@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ai-helpdesk
+description: Three-tier AI-assisted IT helpdesk application
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

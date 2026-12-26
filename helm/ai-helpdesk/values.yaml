@@ -1,0 +1,69 @@
+nameOverride: ""
+fullnameOverride: ""
+
+backend:
+  replicaCount: 2
+  image:
+    repository: YOUR_AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/ai-helpdesk-backend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: YOUR_AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/ai-helpdesk-frontend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+environment:
+  appEnv: production
+  openaiModel: gpt-6.3-astra
+  corsOrigins: "http://localhost:8080"
+
+# Create this Secret outside Helm. It must contain DATABASE_URL.
+# OPENAI_API_KEY is optional; without it the API uses labelled offline demo rules.
+secrets:
+  existingSecret: helpdesk-secrets
+  databaseUrlKey: DATABASE_URL
+  openaiApiKeyKey: OPENAI_API_KEY
+
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  path: /metrics
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: helpdesk.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
